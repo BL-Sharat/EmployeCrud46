@@ -271,3 +271,6 @@ document.getElementById("payrollForm").addEventListener("submit", function(e) {
     }
 });
 
+document.getElementById("cancelBtn").addEventListener("click", () => {
+    window.location.href = "index.html"; // or home.html based on your file name
+});
