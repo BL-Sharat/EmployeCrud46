@@ -4,7 +4,14 @@ window.addEventListener("DOMContentLoaded", () => {
     createInnerHTML();
 });
 
+
 function createInnerHTML() {
+
+    // Reload latest data from local storage
+    employeePayrollList = JSON.parse(localStorage.getItem("EmployeePayrollList")) || [];
+
+    document.getElementById("emp-count").textContent = "(" + employeePayrollList.length + ")";
+
     let innerHTML = "";
 
     for (let emp of employeePayrollList) {
@@ -23,19 +30,45 @@ function createInnerHTML() {
 
         innerHTML += `
             <tr>
-                <td><img class="table-profile" src="assets/${emp._profilePic}"></td>
+                <td><img class="table-profile" src="./assets/${emp._profilePic}"></td>
                 <td>${emp._name}</td>
                 <td>${emp._gender}</td>
                 <td>${deptHTML}</td>
                 <td>${emp._salary}</td>
                 <td>${formattedDate}</td>
                 <td>
-                    <button class="btn-small">Edit</button>
-                    <button class="btn-small delete">Delete</button>
+                    <button class="btn-small" data-id="${emp._id}" onclick="editEmployee(this)">Edit</button>
+                    <button class="btn-small delete" data-id="${emp._id}" onclick="removeEmployee(this)">Delete</button>
                 </td>
             </tr>
         `;
     }
 
     document.querySelector("#table-display").innerHTML = innerHTML;
+}
+
+
+function removeEmployee(node) {
+    console.log("Delete block");
+    let empId = node.getAttribute("data-id");
+
+    // Retrieve current list
+    let employeeList = JSON.parse(localStorage.getItem("EmployeePayrollList")) || [];
+
+    // Find employee using find()
+    let employeeToDelete = employeeList.find(emp => emp._id == empId);
+
+    if (!employeeToDelete) return;
+
+    // Find index using map + indexOf
+    let index = employeeList.map(emp => emp._id).indexOf(empId);
+
+    // Remove employee using splice
+    employeeList.splice(index, 1);
+
+    // Update Local Storage
+    localStorage.setItem("EmployeePayrollList", JSON.stringify(employeeList));
+
+    // Refresh table
+    createInnerHTML();
 }
